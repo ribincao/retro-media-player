@@ -1,0 +1,17 @@
+[package]
+name = "retro-media-player"
+version = "0.1.0"
+edition = "2021"
+description = "A retro Windows Media Player-style local audio player, packaged as a native macOS app with Tauri."
+
+[lib]
+name = "retro_media_player_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
