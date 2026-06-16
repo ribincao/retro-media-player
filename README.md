@@ -27,6 +27,11 @@ native window controls just no-op there.
 - **`dragDropEnabled: false`**: lets the player's own HTML5 drag-and-drop handle
   "drop a song onto the window" instead of Tauri intercepting the OS file drop.
 - **Load music**: click the screen, use *File*, or drag audio files in.
+- **Playlist sidebar**: a WMP-style track list on the right — track numbers,
+  per-track duration, current-track highlight, and a `N tracks · total` header.
+  Click a track to jump, `✕` to remove one, *Clear* to empty it. The `☰` button
+  toggles the sidebar, and in the native app it resizes the window to match.
+- **Shuffle / repeat**: 🔀 shuffles the next pick; 🔁 cycles off → all → one.
 
 ## Project layout
 
