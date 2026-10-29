@@ -19,12 +19,14 @@
         "resizable": true,
         "decorations": false,
         "dragDropEnabled": false,
-        "center": true
+        "center": true,
+        "transparent": true
       }
     ],
     "security": {
       "csp": null
-    }
+    },
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": true,

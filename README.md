@@ -20,18 +20,35 @@ native window controls just no-op there.
 
 ## How it's wired
 
-- **Frameless window** (`decorations: false`): the fake WMP blue titlebar *is*
-  the window chrome. Dragging it moves the window; the `_` `▢` `✕` buttons call
-  the real `minimize()` / `maximize()` / `close()` via `window.__TAURI__`
-  (exposed by `withGlobalTauri`). Double-click the titlebar to toggle maximize.
-- **`dragDropEnabled: false`**: lets the player's own HTML5 drag-and-drop handle
-  "drop a song onto the window" instead of Tauri intercepting the OS file drop.
-- **Load music**: click the screen, use *File*, or drag audio files in.
-- **Playlist sidebar**: a WMP-style track list on the right — track numbers,
-  per-track duration, current-track highlight, and a `N tracks · total` header.
-  Click a track to jump, `✕` to remove one, *Clear* to empty it. The `☰` button
-  toggles the sidebar, and in the native app it resizes the window to match.
-- **Shuffle / repeat**: 🔀 shuffles the next pick; 🔁 cycles off → all → one.
+- **XP-style chrome**: the frameless Luna titlebar uses inline SVG window controls,
+  supports dragging and double-click maximize, and shows the loaded track in both
+  the player and native window title. Rounded top corners use a transparent Tauri
+  window (`transparent: true`, `macOSPrivateApi: true` on macOS); browser mode keeps
+  a dark backdrop. No Microsoft or Windows logos are included.
+- **`dragDropEnabled: false`**: lets HTML5 drag-and-drop load local audio files.
+- **Load music**: click the empty screen, choose *File → Open…*, press Ctrl/Command+O,
+  or drag audio files in. Files stay local; no dependencies or external requests.
+- **Menus**: File, View, Play, Tools and Help have classic dropdowns. View toggles
+  the Now Playing List, visualizations and the normally hidden FPS statistics.
+  Help opens an About dialog; Exit is available only in Tauri.
+- **Playlist**: single-click selects a row; double-click (or Enter) plays it.
+  The playing row scrolls into view. Rows show title and length; hover to remove
+  one, or use Clear. Failed files show a warning and are skipped automatically.
+  Removing the current track preserves paused playback. The list toggle restores
+  the exact native window width after hiding it and never resizes maximized windows.
+- **Transport**: the seek bar and glossy playback controls span the full window.
+  Drag either seek or volume knobs; hovering the seek bar previews the time.
+  Previous restarts a track after three seconds. Volume and mute persist locally.
+- **Shuffle / repeat**: Fisher–Yates shuffle creates an order that Next and Previous
+  both follow. Shuffle stops at the end with repeat off; repeat-all reshuffles for
+  the next pass. Repeat cycles off → all → one. Failed tracks cannot create a loop.
+- **Visualizations**: Ambience : Lightning, Bars and Waves : Bars (falling peak caps),
+  and Bars and Waves : Scope (live waveform). Use the arrows below the screen or
+  View → Visualizations. The preset persists locally; idle animation stays active.
+- **Keyboard**: Space plays/pauses. Ctrl/Command+L toggles the list; +S stops;
+  +B/+F go previous/next; +H toggles shuffle; +T cycles repeat. F9/F8 adjust
+  volume and F7 mutes. Focused sliders also accept arrow keys. Escape closes menus;
+  keyboard-focused buttons retain their normal Space activation.
 
 ## Project layout
 

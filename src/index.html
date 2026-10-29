@@ -6,415 +6,501 @@
 <title>Windows Media Player</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    height: 100%;
-    background: #1a3a6b radial-gradient(circle at 50% 30%, #2f5fa8, #0c1f3e 80%);
-    font-family: Tahoma, "Segoe UI", sans-serif;
-    display: flex; align-items: center; justify-content: center;
-    user-select: none; overflow: hidden;
-  }
-
-  /* ---- Outer WMP window (full-page) ---- */
-  .wmp {
-    width: 100vw;
-    height: 100vh;
-    border: none;
-    border-radius: 0;
-    overflow: hidden;
-    background: #c4d8f0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* ---- Title bar ---- */
-  .titlebar {
-    height: 28px;
-    display: flex; align-items: center;
-    padding: 0 6px;
-    color: #fff; font-size: 12px; font-weight: bold;
-    background: linear-gradient(#3a7bd5, #1c4f9c 45%, #15408a);
-    text-shadow: 0 1px 1px rgba(0,0,0,.4);
-  }
-  .titlebar .ico {
-    width: 16px; height: 16px; margin-right: 6px; border-radius: 3px;
-    background: radial-gradient(circle at 35% 30%, #ff8a3c, #d24a00);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.4);
-    flex: none;
-  }
-  .titlebar .title { flex: 1; }
-  .winbtns { display: flex; gap: 4px; }
-  .winbtn {
-    width: 20px; height: 18px; border-radius: 3px;
-    background: linear-gradient(#5b9be6, #2a62b4);
-    border: 1px solid #19407e;
-    color: #eaf2ff; font-size: 11px; line-height: 16px; text-align: center;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
-  }
-  .winbtn.close { background: linear-gradient(#f08a6a, #d23c1e); border-color: #9c2a12; }
-
-  /* ---- Menu bar ---- */
-  .menubar {
-    height: 22px; display: flex; align-items: center; gap: 2px;
-    padding: 0 4px;
-    background: linear-gradient(#dce8f7, #b9cde8);
-    border-bottom: 1px solid #8aa8cf;
-    font-size: 11px; color: #102a52;
-  }
-  .menubar span { padding: 2px 8px; border-radius: 3px; cursor: default; }
-  .menubar span:hover { background: #3a7bd5; color: #fff; }
-
-  /* ---- Screen / visualizer ---- */
-  .screen {
-    position: relative;
-    background: #000;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-    cursor: pointer;
-  }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #142239;
+    font: 11px Tahoma, Verdana, sans-serif; user-select: none; }
+  html.native, .native body { background: transparent; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 1px dotted currentColor; outline-offset: -3px; }
+  button:disabled { color: #888; cursor: default; }
+  [hidden] { display: none !important; }
+  .wmp { width: 100%; height: 100%; display: flex; flex-direction: column;
+    border: 1px solid #061e64; border-radius: 8px 8px 0 0; overflow: hidden; background: #b4c6df; }
+  .titlebar { height: 30px; flex: none; display: flex; align-items: center; padding: 0 4px 0 7px;
+    color: white; background: linear-gradient(#5499fa 0%, #246de8 9%, #0954db 18%, #0a246a 80%, #1951b9);
+    font: bold 13px "Trebuchet MS", sans-serif; text-shadow: 1px 1px 1px #08245b; }
+  .ico { width: 16px; height: 16px; margin-right: 6px; flex: none; border-radius: 3px;
+    background: radial-gradient(circle at 35% 25%, #ffc470, #ed7526 45%, #bc4100);
+    box-shadow: inset 0 0 0 1px #ffba76, 1px 1px 1px #08245b; }
+  .title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .winbtns { display: flex; gap: 3px; margin-left: 6px; }
+  .winbtn { width: 21px; height: 21px; display: grid; place-items: center; border: 1px solid white;
+    border-radius: 3px; background: linear-gradient(135deg, #a0c7ff, #3979e9 35%, #1453b7 75%, #538cf0);
+    box-shadow: inset 1px 1px 1px #b4d2ff, 0 1px 1px #092963; color: white; }
+  .winbtn.close { background: linear-gradient(135deg, #ffc9aa, #e87b58 30%, #c73419 75%, #e75a30); }
+  .winbtn:hover { filter: brightness(1.18); }
+  .winbtn:active { filter: brightness(.8); }
+  .glyph { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 1.5;
+    stroke-linejoin: round; stroke-linecap: square; filter: drop-shadow(0 1px 0 #183659); pointer-events: none; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .menubar { height: 23px; flex: none; display: flex; align-items: stretch; padding-left: 3px;
+    background: #ece9d8; border-bottom: 1px solid #899aaf; color: #111; position: relative; z-index: 5; }
+  .menu { position: relative; }
+  .menu-top { height: 100%; padding: 0 8px; border: 0; background: transparent; }
+  .menu-top:hover, .menu.open > .menu-top { background: #316ac5; color: white; }
+  .dropdown { position: absolute; top: 100%; left: 0; width: 238px; padding: 3px;
+    background: #f1efe2; border: 1px solid #aca899; box-shadow: 2px 3px 4px #0006; color: #111; }
+  .menu:last-child .dropdown { left: auto; right: 0; }
+  .menu-item { width: 100%; min-height: 24px; display: flex; align-items: center; gap: 7px;
+    padding: 3px 7px 3px 23px; position: relative; border: 0; text-align: left; background: transparent; white-space: nowrap; }
+  .menu-item:hover:not(:disabled), .menu-item:focus-visible:not(:disabled) { background: #316ac5; color: white; }
+  .menu-item .shortcut { margin-left: auto; padding-left: 12px; }
+  .menu-item.checked::before { content: "\2713"; position: absolute; left: 6px; }
+  .dropdown hr { border: 0; border-top: 1px solid #aca899; border-bottom: 1px solid white; margin: 3px 2px; }
+  .submenu-wrap { position: relative; }
+  .submenu { display: none; left: 100%; top: -4px; width: 220px; }
+  .submenu-wrap:hover > .submenu, .submenu-wrap:focus-within > .submenu { display: block; }
+  .body { flex: 1; min-height: 0; display: flex; padding: 4px 4px 0; gap: 4px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; border: 1px solid #344c72; }
+  .screen { flex: 1; min-height: 0; position: relative; overflow: hidden; background: black; }
   #viz { display: block; width: 100%; height: 100%; }
-  .fps { position: absolute; top: 6px; right: 8px; color: rgba(140,255,160,.5); font-size: 10px; }
-  .hint {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    flex-direction: column; gap: 10px; text-align: center;
-    color: #9fe8b0; font-size: 14px; letter-spacing: .3px;
-    background: radial-gradient(circle at 50% 45%, rgba(20,60,30,.35), rgba(0,0,0,.85));
-    text-shadow: 0 0 12px rgba(60,255,120,.6);
-  }
-  .hint b { font-size: 22px; font-weight: 700; }
-  .hint small { color: #6fae80; font-size: 11px; }
-  .hint.hidden { display: none; }
-
-  /* ---- Status bar ---- */
-  .statusbar {
-    height: 22px; display: flex; align-items: center;
-    padding: 0 10px; gap: 8px;
-    background: linear-gradient(#1c4f9c, #15408a);
-    color: #cfe2ff; font-size: 11px;
-  }
-  .statusbar .play-tri { color: #7CFC9A; font-size: 10px; }
-  .statusbar .now { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .statusbar .time { font-variant-numeric: tabular-nums; }
-
-  /* ---- Seek bar ---- */
-  .seekwrap { padding: 6px 12px 2px; background: linear-gradient(#bcd2ee, #9fbbe0); }
-  .seek {
-    position: relative; height: 8px; border-radius: 5px; cursor: pointer;
-    background: linear-gradient(#5d7aa3, #8fb0d8);
-    box-shadow: inset 0 1px 3px rgba(0,0,0,.4);
-  }
-  .seek .fill {
-    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
-    border-radius: 5px;
-    background: linear-gradient(#bfffd0, #45c46a);
-  }
-  .seek .knob {
-    position: absolute; top: 50%; left: 0%; width: 12px; height: 12px;
-    border-radius: 50%; transform: translate(-50%, -50%);
-    background: radial-gradient(circle at 35% 30%, #eafff0, #3fbf64);
-    border: 1px solid #1f7d3c; box-shadow: 0 1px 3px rgba(0,0,0,.4);
-  }
-
-  /* ---- Control bar ---- */
-  .controls {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 14px 12px;
-    background: linear-gradient(#9fbbe0, #6f93c4);
-  }
-  .btn {
-    border: 1px solid #1f4480; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #8fc0ff, #2c63b4);
-    color: #fff; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.3);
-  }
-  .btn:active { background: radial-gradient(circle at 35% 30%, #2c63b4, #173d77); }
-  .btn.play { width: 42px; height: 42px; font-size: 16px; }
-  .btn.sm { width: 26px; height: 26px; font-size: 11px; }
-  .btn.active {
-    background: radial-gradient(circle at 35% 30%, #c6ffd6, #34c25c);
-    border-color: #1f7d3c;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 8px rgba(70,255,120,.8);
-  }
+  .fps { position: absolute; top: 6px; right: 8px; color: #7cfc9a; font-size: 10px; }
+  .hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 9px; padding: 16px; text-align: center; color: #c8ded2;
+    background: #0006; cursor: pointer; }
+  .hint b { font-size: 15px; font-weight: normal; }
+  .hint small { color: #b0c5b7; line-height: 1.5; }
+  .hidden { display: none !important; }
+  .presetbar { height: 24px; flex: none; display: flex; align-items: center; justify-content: center;
+    gap: 7px; color: #c6d1df; background: linear-gradient(#1f2c3e, #090f19); border-top: 1px solid #384252; }
+  .presetbar button { display: grid; place-items: center; width: 20px; height: 18px; border: 0; background: transparent; }
+  .presetbar button:hover { background: #354760; }
+  .presetbar .glyph { width: 10px; height: 10px; }
+  .preset-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .playlist { width: 210px; flex: none; display: flex; flex-direction: column; background: #f8f9fc;
+    border: 1px solid #677f9f; color: #182537; overflow: hidden; }
+  .pl-head { padding: 6px; background: linear-gradient(#e9f0fa, #b5c8e2); border-bottom: 1px solid #8297b6; }
+  .pl-head-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .pl-title { display: inline-flex; align-items: center; gap: 6px; font-weight: bold; padding: 3px 9px;
+    border: 1px solid #8ca5c4; border-radius: 12px; background: linear-gradient(white, #c8d8ef); }
+  .pl-title .glyph { width: 8px; height: 8px; filter: none; }
+  .pl-meta { display: block; padding: 5px 4px 0; font-size: 10px; color: #354e70; }
+  .pl-clear, .xp-button { padding: 3px 8px; border: 1px solid #6480a5; border-radius: 3px;
+    background: linear-gradient(white, #dce5f2); color: #172c49; box-shadow: inset 0 0 0 1px white; }
+  .pl-clear:hover, .xp-button:hover { border-color: #e09c32; }
+  .pl-columns { height: 21px; display: flex; background: linear-gradient(#fff, #e4e2d5); border-bottom: 1px solid #aca899; }
+  .pl-columns span { padding: 3px 7px; }
+  .pl-columns span:first-child { flex: 1; border-right: 1px solid #aca899; }
+  .pl-columns span:last-child { width: 62px; }
+  .pl-list { list-style: none; flex: 1; min-height: 0; overflow-y: auto; }
+  .pl-empty { padding: 22px 12px; color: #52657d; text-align: center; line-height: 1.6; }
+  .pl-item { display: flex; align-items: center; gap: 5px; padding: 4px 5px; min-height: 25px; cursor: default; }
+  .pl-item:hover { background: #e4ecf9; }
+  .pl-item.current { background: #316ac5; color: white; }
+  .pl-item.selected { outline: 1px dotted #172c49; outline-offset: -2px; }
+  .pl-item.current.selected { outline-color: white; }
+  .pl-item.failed { color: #777; background: #eee; }
+  .pl-num { width: 15px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+  .pl-num .glyph { width: 11px; height: 11px; filter: none; }
+  .pl-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-dur { font-size: 10px; font-variant-numeric: tabular-nums; }
+  .pl-x { display: grid; place-items: center; width: 16px; height: 16px; flex: none; border: 0;
+    background: transparent; opacity: 0; }
+  .pl-item:hover .pl-x, .pl-x:focus-visible { opacity: 1; }
+  .pl-x .glyph { width: 10px; height: 10px; filter: none; }
+  .pl-x:hover { background: #c53c23; color: white; }
+  .statusbar { flex: none; height: 24px; display: flex; align-items: center; gap: 7px; padding: 0 10px;
+    margin: 3px 4px 0; border: 1px inset #647a97; background: #07131c; color: #7cfc9a; }
+  .statusbar .glyph { width: 10px; height: 10px; filter: none; }
+  .now { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .seekwrap { padding: 8px 16px 3px; background: linear-gradient(#c3d2e8, #adc1dd); }
+  .seek, .volbar { position: relative; height: 6px; border-radius: 4px; background: #54769e;
+    box-shadow: inset 1px 1px 2px #203b60, 0 1px 0 #f4f7fb; cursor: pointer; touch-action: none; }
+  .seek::before, .volbar::before { content: ""; position: absolute; inset: -6px 0; }
+  .fill, .vfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px;
+    background: linear-gradient(#d4ebfb, #6b9ccd); pointer-events: none; }
+  .knob { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; border-radius: 50%;
+    transform: translate(-50%, -50%); border: 1px solid #3c5c83; background: radial-gradient(circle at 35% 25%, white, #c2d8ed 45%, #7098c1);
+    box-shadow: inset 0 0 0 1px #eef7ff, 0 1px 2px #243b5c80; pointer-events: none; }
+  .seek-tip { position: absolute; bottom: 17px; transform: translateX(-50%); padding: 3px 5px;
+    background: #ffffe1; border: 1px solid #333; color: black; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .controls { min-height: 65px; flex: none; display: flex; align-items: center; gap: 9px; padding: 7px 13px 10px;
+    background: linear-gradient(#adc1dd, #c7d7eb 45%, #95afcf 48%, #b8cbe3); border-bottom: 3px solid #5477a3; }
+  .btn { display: grid; place-items: center; flex: none; color: white; border: 1px solid #365e92;
+    background: linear-gradient(#eff8ff, #7da9db 12%, #4f85c4 46%, #225eaa 50%, #6294ce);
+    box-shadow: inset 0 0 0 1px #bcd5f2, 0 1px 2px #29426080; }
+  .btn:hover { filter: brightness(1.12); }
+  .btn:active, .btn.active { background: linear-gradient(#285084, #5984b9); box-shadow: inset 1px 2px 3px #203b60; }
+  .btn.active .glyph { color: #a3ffb3; filter: drop-shadow(0 0 2px #56f47f); }
+  .btn.play { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #e4edf7;
+    box-shadow: 0 0 0 1px #54759f, inset 0 0 0 1px #aac8ed, 0 2px 3px #29426080; }
+  .btn.play .glyph { width: 21px; height: 21px; }
+  .transport-group { display: flex; border: 1px solid #365e92; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 1px #fff8; }
+  .transport-group .btn { width: 31px; height: 29px; border: 0; border-right: 1px solid #365e92; }
+  .transport-group .btn:last-child { border-right: 0; }
+  .btn.sm { width: 27px; height: 27px; border-radius: 50%; }
   .spacer { flex: 1; }
-  .vol { display: flex; align-items: center; gap: 6px; color: #16345f; font-size: 12px; }
-  .volbar { position: relative; width: 80px; height: 6px; border-radius: 4px;
-    background: linear-gradient(#4d6b97, #7e9ec8); box-shadow: inset 0 1px 2px rgba(0,0,0,.4); cursor: pointer; }
-  .volbar .vfill { position: absolute; left:0; top:0; bottom:0; border-radius:4px;
-    background: linear-gradient(#bfffd0, #45c46a); width: 80%; }
-
-  /* ---- Body split: media area + playlist sidebar ---- */
-  .body { flex: 1 1 auto; min-height: 0; display: flex; }
-  .main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-
-  /* ---- Playlist sidebar ---- */
-  .playlist {
-    width: 210px; flex: none; display: flex; flex-direction: column;
-    background: #0c2547; border-left: 1px solid #163a6e; overflow: hidden;
-  }
-  .playlist.hidden { display: none; }
-  .pl-head {
-    display: flex; align-items: center; gap: 6px; padding: 6px 8px;
-    font-size: 11px; color: #cfe2ff;
-    background: linear-gradient(#1c4f9c, #15408a);
-    border-bottom: 1px solid #0a294f;
-  }
-  .pl-head .pl-title { font-weight: bold; }
-  .pl-head .pl-meta { flex: 1; color: #9fc0ef; font-size: 10px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pl-clear {
-    border: 1px solid #19407e; border-radius: 3px; cursor: pointer;
-    background: linear-gradient(#5b9be6, #2a62b4); color: #eaf2ff;
-    font-size: 10px; padding: 2px 7px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.4);
-  }
-  .pl-clear:active { background: #234f8c; }
-  .pl-list { list-style: none; flex: 1; overflow-y: auto; }
-  .pl-empty { padding: 16px 12px; color: #6f93c4; font-size: 11px; text-align: center; line-height: 1.5; }
-  .pl-item {
-    display: flex; align-items: center; gap: 6px; padding: 5px 8px;
-    font-size: 11px; color: #d6e6ff; cursor: pointer;
-    border-bottom: 1px solid rgba(255,255,255,.04);
-  }
-  .pl-item:nth-child(odd) { background: rgba(255,255,255,.025); }
-  .pl-item:hover { background: rgba(90,155,230,.25); }
-  .pl-item.current {
-    background: linear-gradient(rgba(70,255,120,.20), rgba(52,194,92,.12));
-    color: #d8ffe2;
-  }
-  .pl-item .pl-num { width: 16px; text-align: right; flex: none;
-    color: #7fa8e0; font-variant-numeric: tabular-nums; }
-  .pl-item.current .pl-num { color: #7CFC9A; }
-  .pl-item .pl-name { flex: 1; min-width: 0;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pl-item .pl-dur { flex: none; color: #8fb0d8; font-size: 10px;
-    font-variant-numeric: tabular-nums; }
-  .pl-item .pl-x {
-    flex: none; width: 15px; height: 15px; line-height: 14px; text-align: center;
-    border-radius: 3px; color: #9fc0ef; font-size: 11px; opacity: 0;
-  }
-  .pl-item:hover .pl-x { opacity: 1; }
-  .pl-item .pl-x:hover { background: #d23c1e; color: #fff; }
-
+  .vol { display: flex; align-items: center; gap: 9px; }
+  .volbar { width: 76px; }
+  .flat-toggle { width: 24px; height: 24px; display: grid; place-items: center; color: #284c78;
+    border: 1px solid transparent; background: transparent; }
+  .flat-toggle.active { background: #97b1d2; border-color: #7893b7 #e3edfa #e3edfa #7893b7; }
+  .flat-toggle .glyph { filter: none; }
+  .dialog { margin: auto; width: min(350px, calc(100vw - 24px)); border: 1px solid #0a246a;
+    border-radius: 8px 8px 0 0; padding: 0; background: #ece9d8; color: #111; box-shadow: 3px 5px 15px #0008; }
+  .dialog::backdrop { background: #0004; }
+  .dialog-body { padding: 22px; line-height: 1.7; }
+  .dialog-footer { padding: 0 16px 15px; text-align: right; }
+  .xp-button { min-width: 75px; }
   input[type=file] { display: none; }
+  ::-webkit-scrollbar { width: 15px; background: #eef0f7; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #e3edfb, #aec6e7); border: 1px solid #8ca5c4; }
+  @media (max-width: 540px) {
+    .playlist { width: 155px; }
+    .controls { gap: 5px; padding-left: 8px; padding-right: 8px; }
+    .vol { gap: 5px; }
+    .volbar { width: 45px; }
+    .btn.sm { width: 24px; height: 24px; }
+    .transport-group .btn { width: 27px; }
+    .pl-title { padding: 3px 6px; }
+    .hint { padding: 8px; }
+    .hint small { display: none; }
+    .dropdown { width: 215px; }
+    .submenu { position: static; width: 100%; border: 0; box-shadow: none; padding-left: 8px; }
+  }
 </style>
 </head>
 <body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3 12 8 5 13Z" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 3h3v10H4zm5 0h3v10H9z" stroke="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 16 16"><path d="M4 4h8v8H4z" stroke="none"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 16 16"><path d="M3 3h2v10H3zm9 0L5 8l7 5z" stroke="none"/></symbol>
+    <symbol id="i-next" viewBox="0 0 16 16"><path d="M11 3h2v10h-2zM4 3l7 5-7 5z" stroke="none"/></symbol>
+    <symbol id="i-left" viewBox="0 0 16 16"><path d="m10 3-6 5 6 5z" stroke="none"/></symbol>
+    <symbol id="i-right" viewBox="0 0 16 16"><path d="m6 3 6 5-6 5z" stroke="none"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="m3 5 5 6 5-6z" stroke="none"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 16 16"><path fill="none" d="M2 4h2c3 0 5 8 8 8h2m-3-3 3 3-3 2M2 12h2c3 0 5-8 8-8h2m-3-2 3 2-3 3"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 16 16"><path fill="none" d="M12 5H5a3 3 0 0 0-3 3m8-6 3 3-3 2M4 11h7a3 3 0 0 0 3-3M6 9l-3 2 3 3"/></symbol>
+    <symbol id="i-repeat-one" viewBox="0 0 16 16"><path fill="none" d="M12 4H4L2 7m8-5 3 2-3 2M4 12h8l2-3M6 10l-3 2 3 2M7 7l1-1v4"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" stroke="none"/><path fill="none" d="M11 5q4 3 0 6m2-8q5 5 0 10"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" stroke="none"/><path fill="none" d="m11 6 4 4m0-4-4 4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 16 16"><path fill="none" d="M6 4h8M6 8h8M6 12h8M2 4h1M2 8h1M2 12h1"/></symbol>
+    <symbol id="i-min" viewBox="0 0 16 16"><path d="M3 11h9v2H3z" stroke="none"/></symbol>
+    <symbol id="i-max" viewBox="0 0 16 16"><path fill="none" d="M3 4h10v9H3zM3 5h10"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 16 16"><path fill="none" d="M6 6V3h7v7h-3M3 6h7v7H3zM3 7h7M6 4h7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path fill="none" stroke-width="2" d="m4 4 8 8m0-8-8 8"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 16 16"><path fill="none" d="m8 2 7 12H1zM8 6v4m0 2v.1"/></symbol>
+  </defs></svg>
   <div class="wmp">
-    <div class="titlebar">
-      <span class="ico"></span>
-      <span class="title">Windows Media Player</span>
-      <span class="winbtns">
-        <span class="winbtn">_</span>
-        <span class="winbtn">▢</span>
-        <span class="winbtn close">✕</span>
-      </span>
+    <div class="titlebar" id="titlebar">
+      <span class="ico"></span><span class="title" id="windowTitle">Windows Media Player</span>
+      <div class="winbtns">
+        <button class="winbtn" id="minBtn" aria-label="Minimize" data-icon="min"></button>
+        <button class="winbtn" id="maxBtn" aria-label="Maximize" data-icon="max"></button>
+        <button class="winbtn close" id="closeBtn" aria-label="Close" data-icon="close"></button>
+      </div>
     </div>
-
-    <div class="menubar">
-      <span id="menuFile">File</span><span>View</span><span>Play</span><span>Tools</span><span>Help</span>
-    </div>
-
+    <nav class="menubar" id="menubar" aria-label="Player menus"></nav>
     <div class="body">
       <div class="main">
         <div class="screen" id="screen">
-          <canvas id="viz"></canvas>
-          <div class="fps" id="fps">—</div>
-          <div class="hint" id="hint">
-            <b>♪  Open music to begin</b>
-            <span>Click here, drag files in, or use <i>File</i></span>
-            <small>Everything stays on your computer — nothing is uploaded.</small>
-          </div>
+          <canvas id="viz"></canvas><div class="fps" id="fps" hidden></div>
+          <div class="hint" id="hint"><b>Open music to begin</b><span>Click here, drag files in, or use File → Open…</span>
+            <small>Everything stays on your computer.<br>Nothing is uploaded.</small></div>
         </div>
-
-        <div class="statusbar">
-          <span class="play-tri" id="statusTri">▶</span>
-          <span class="now" id="nowPlaying">Ready</span>
-          <span class="time" id="timeText">00:00 / 00:00</span>
-        </div>
-
-        <div class="seekwrap">
-          <div class="seek" id="seek">
-            <div class="fill" id="seekFill"></div>
-            <div class="knob" id="seekKnob"></div>
-          </div>
-        </div>
-
-        <div class="controls">
-          <button class="btn play" id="playBtn" title="Play / Pause">▶</button>
-          <button class="btn sm" id="prevBtn" title="Previous">⏮</button>
-          <button class="btn sm" id="stopBtn" title="Stop">■</button>
-          <button class="btn sm" id="nextBtn" title="Next">⏭</button>
-          <button class="btn sm" id="shuffleBtn" title="Shuffle: off">🔀</button>
-          <button class="btn sm" id="repeatBtn" title="Repeat: off">🔁</button>
-          <div class="spacer"></div>
-          <div class="vol">
-            <span>🔊</span>
-            <div class="volbar" id="volbar"><div class="vfill" id="vfill"></div></div>
-          </div>
-          <button class="btn sm" id="plToggle" title="Show / hide playlist">☰</button>
-        </div>
+        <div class="presetbar"><button id="presetPrev" aria-label="Previous visualization" data-icon="left"></button>
+          <span class="preset-name" id="presetName"></span>
+          <button id="presetNext" aria-label="Next visualization" data-icon="right"></button></div>
       </div>
-
-      <div class="playlist" id="playlist">
-        <div class="pl-head">
-          <span class="pl-title">Playlist</span>
-          <span class="pl-meta" id="plMeta">0 tracks</span>
-          <button class="pl-clear" id="plClear" title="Remove all tracks">Clear</button>
-        </div>
-        <ul class="pl-list" id="plList"></ul>
-      </div>
+      <aside class="playlist" id="playlist" aria-label="Now Playing List">
+        <div class="pl-head"><div class="pl-head-top"><span class="pl-title">Now Playing <svg class="glyph"><use href="#i-down"/></svg></span>
+          <button class="pl-clear" id="plClear">Clear</button></div><span class="pl-meta" id="plMeta">0 tracks</span></div>
+        <div class="pl-columns"><span>Title</span><span>Length</span></div>
+        <ul class="pl-list" id="plList" aria-label="Tracks"></ul>
+      </aside>
+    </div>
+    <div class="statusbar"><span id="statusTri" data-icon="play"></span><span class="now" id="nowPlaying">Ready</span>
+      <span class="time" id="timeText">00:00 / 00:00</span></div>
+    <div class="seekwrap"><div class="seek" id="seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="fill" id="seekFill"></div><div class="knob" id="seekKnob"></div><span class="seek-tip" id="seekTip" hidden></span></div></div>
+    <div class="controls">
+      <button class="btn play" id="playBtn" title="Play / Pause (Space)" aria-label="Play" data-icon="play"></button>
+      <div class="transport-group"><button class="btn" id="stopBtn" title="Stop" aria-label="Stop" data-icon="stop"></button>
+        <button class="btn" id="prevBtn" title="Previous" aria-label="Previous" data-icon="prev"></button>
+        <button class="btn" id="nextBtn" title="Next" aria-label="Next" data-icon="next"></button></div>
+      <button class="btn sm" id="shuffleBtn" title="Shuffle: off" aria-label="Shuffle" aria-pressed="false" data-icon="shuffle"></button>
+      <button class="btn sm" id="repeatBtn" title="Repeat: off" aria-label="Repeat: off" aria-pressed="false" data-icon="repeat"></button>
+      <div class="spacer"></div><div class="vol">
+        <button class="btn sm" id="muteBtn" aria-label="Mute" title="Mute (F7)" aria-pressed="false" data-icon="volume"></button>
+        <div class="volbar" id="volbar" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">
+          <div class="vfill" id="vfill"></div><div class="knob" id="volKnob"></div></div></div>
+      <button class="flat-toggle active" id="plToggle" title="Show / hide Now Playing List" aria-label="Now Playing List" aria-pressed="true" data-icon="list"></button>
     </div>
   </div>
-
+  <dialog class="dialog" id="aboutDialog" aria-labelledby="aboutTitle"><div class="titlebar"><span id="aboutTitle">About Retro Media Player</span></div>
+    <div class="dialog-body"><b>Retro Media Player</b><br>A local audio player inspired by the XP era.<br>Three visualizations. Your music stays on your computer.</div>
+    <form method="dialog" class="dialog-footer"><button class="xp-button" autofocus>OK</button></form></dialog>
   <input type="file" id="fileInput" accept="audio/*" multiple />
-  <audio id="audio" crossorigin="anonymous"></audio>
-
+  <audio id="audio"></audio>
 <script>
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const audio   = $("audio");
-  const canvas  = $("viz");
-  const ctx     = canvas.getContext("2d");
-  const hint    = $("hint");
-  const fpsEl   = $("fps");
+  const audio = $("audio"), canvas = $("viz"), ctx = canvas.getContext("2d");
+  const hint = $("hint"), fpsEl = $("fps"), fileInput = $("fileInput");
+  const icon = name => `<svg class="glyph" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  document.querySelectorAll("[data-icon]").forEach(el => el.innerHTML = icon(el.dataset.icon));
+  const native = window.__TAURI__ && window.__TAURI__.window;
+  if (native) document.documentElement.classList.add("native");
+  const readSetting = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  };
+  function saveSetting(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Private browsing may deny storage. */ }
+  }
+  function fmt(s) {
+    if (!Number.isFinite(s) || s < 0) s = 0;
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  }
 
-  // ---------- Playlist ----------
-  let playlist = [];     // { name, url, dur }
-  let index = -1;
-  let shuffle = false;
-
+  // Track objects keep shuffle history stable when rows are removed.
+  let playlist = [], order = [], index = -1, selected = null;
+  let shuffle = false, repeatMode = 0, stopped = false, seeking = false;
+  let autoplayRequested = false;
+  let plVisible = true, savedWidth = null, resizingPlaylist = false;
+  const currentTrack = () => playlist[index];
+  function updateStatus() {
+    const tr = currentTrack();
+    $("nowPlaying").textContent = !tr ? "Ready" : !audio.paused ? `Playing: ${tr.name}` :
+      stopped || audio.ended ? "Stopped" : "Paused";
+    $("playBtn").innerHTML = icon(audio.paused ? "play" : "pause");
+    $("playBtn").setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+    $("statusTri").style.opacity = audio.paused ? ".4" : "1";
+  }
+  function updateTitle() {
+    const title = currentTrack() ? `${currentTrack().name} - Windows Media Player` : "Windows Media Player";
+    $("windowTitle").textContent = title;
+    document.title = title;
+    if (native) native.getCurrentWindow().setTitle(title).catch(() => {});
+  }
+  function shuffled(tracks) {
+    const result = tracks.slice();
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+  function rebuildOrder() {
+    const tracks = playlist.filter(tr => !tr.failed);
+    const tr = currentTrack();
+    order = shuffle ? shuffled(tracks.filter(t => t !== tr)) : tracks;
+    if (shuffle && tr && !tr.failed) order.unshift(tr);
+  }
   function loadFiles(files) {
-    const added = [...files]
-      .filter(f => f.type.startsWith("audio/") || /\.(mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(f.name))
-      .map(f => ({ name: f.name, url: URL.createObjectURL(f), dur: 0 }));
+    const added = [...files].filter(f => f.type.startsWith("audio/") || /\.(mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(f.name))
+      .map(f => ({ name: f.name, url: URL.createObjectURL(f), dur: 0, failed: false }));
     if (!added.length) return;
-    const startFresh = playlist.length === 0;
-    playlist = playlist.concat(added);
+    const fresh = !playlist.length;
+    playlist.push(...added);
+    rebuildOrder();
     added.forEach(probeDuration);
     renderPlaylist();
-    if (startFresh) playTrack(0);
+    if (fresh) playTrack(playlist.indexOf(order[0]));
   }
-
-  function playTrack(i) {
-    if (i < 0 || i >= playlist.length) return;
+  function playTrack(i, autoplay = true) {
+    const tr = playlist[i];
+    if (!tr || tr.failed) return;
+    audio.pause();
     index = i;
-    audio.src = playlist[i].url;
-    audio.play().catch(()=>{});
+    stopped = false;
+    autoplayRequested = autoplay;
+    audio.src = tr.url;
+    audio.load();
     hint.classList.add("hidden");
-    renderPlaylist();
+    updateTitle();
+    updateStatus();
+    updateTime();
+    renderPlaylist(true);
+    if (autoplay) audio.play().catch(() => {});
   }
-
-  // Read each track's length without disturbing playback (a throwaway element).
   function probeDuration(track) {
-    const a = new Audio();
-    a.preload = "metadata";
-    a.src = track.url;
-    a.addEventListener("loadedmetadata", () => { track.dur = a.duration; renderPlaylist(); });
+    const probe = new Audio();
+    const cleanup = () => {
+      probe.onloadedmetadata = probe.onerror = null;
+      probe.removeAttribute("src");
+      probe.load();
+    };
+    probe.preload = "metadata";
+    probe.onloadedmetadata = () => {
+      track.dur = Number.isFinite(probe.duration) ? probe.duration : 0;
+      cleanup();
+      if (playlist.includes(track)) renderPlaylist();
+    };
+    probe.onerror = cleanup;
+    probe.src = track.url;
   }
-
-  // Pick the next index, honoring shuffle; `auto` = triggered by a track ending
-  // (so it stops at the end unless repeat-all is on), vs. a manual Next (wraps).
-  function randOther() {
-    if (playlist.length <= 1) return 0;
-    let r; do { r = Math.floor(Math.random() * playlist.length); } while (r === index);
-    return r;
+  function stop() {
+    stopped = true;
+    autoplayRequested = false;
+    audio.pause();
+    if (currentTrack() && !currentTrack().failed) audio.currentTime = 0;
+    updateTime();
+    updateStatus();
   }
-  function advance(auto) {
+  function advance(auto = false, direction = 1, failed = false, autoplay = true) {
     if (!playlist.length) return;
-    if (shuffle) { playTrack(randOther()); return; }
-    if (index < playlist.length - 1) { playTrack(index + 1); return; }
-    if (!auto || repeatMode === 1) { playTrack(0); return; } // manual wraps; auto only on repeat-all
-    nowPlaying.textContent = "Stopped";
+    const route = shuffle ? order : playlist;
+    const pos = route.indexOf(currentTrack());
+    const tail = direction > 0 ? route.slice(pos + 1) : route.slice(0, Math.max(0, pos)).reverse();
+    let next = tail.find(tr => !tr.failed);
+    if (!next && (repeatMode === 1 || (!failed && !shuffle && !auto))) {
+      if (shuffle) order = shuffled(playlist.filter(tr => !tr.failed));
+      const cycle = shuffle ? order : direction > 0 ? playlist : playlist.slice().reverse();
+      next = cycle.find(tr => !tr.failed);
+    }
+    if (next) playTrack(playlist.indexOf(next), autoplay);
+    else stop();
   }
-
   function removeTrack(i) {
-    if (i < 0 || i >= playlist.length) return;
-    const wasCurrent = i === index;
-    URL.revokeObjectURL(playlist[i].url);
+    const tr = playlist[i];
+    const wasCurrent = tr === currentTrack(), wasPlaying = !audio.paused;
+    const route = shuffle ? order : playlist;
+    const pos = route.indexOf(tr);
+    const successor = route.slice(pos + 1).concat(route.slice(0, pos)).find(t => t !== tr && !t.failed);
+    if (wasCurrent) { audio.pause(); audio.removeAttribute("src"); audio.load(); }
     playlist.splice(i, 1);
-    if (!playlist.length) return clearPlaylist();      // emptied → reset to idle
-    if (i < index) index--;
-    else if (wasCurrent) { index = Math.min(index, playlist.length - 1); playTrack(index); return; }
+    order = order.filter(t => t !== tr);
+    URL.revokeObjectURL(tr.url);
+    if (selected === tr) selected = null;
+    if (!playlist.length) return clearPlaylist();
+    if (wasCurrent) {
+      index = -1;
+      if (successor) return playTrack(playlist.indexOf(successor), wasPlaying);
+    } else if (i < index) index--;
+    updateTitle();
+    updateStatus();
     renderPlaylist();
   }
-
   function clearPlaylist() {
-    playlist.forEach(t => URL.revokeObjectURL(t.url));
-    playlist = []; index = -1;
     audio.pause(); audio.removeAttribute("src"); audio.load();
-    nowPlaying.textContent = "Ready";
+    playlist.forEach(tr => URL.revokeObjectURL(tr.url));
+    playlist = []; order = []; index = -1; selected = null; stopped = false; autoplayRequested = false;
     hint.classList.remove("hidden");
-    renderPlaylist();
+    updateTitle(); updateStatus(); updateTime(); renderPlaylist();
   }
-
-  function renderPlaylist() {
-    const list = document.getElementById("plList");
-    list.innerHTML = "";
+  function renderPlaylist(scroll = false) {
+    const list = $("plList"), oldScroll = list.scrollTop;
+    list.replaceChildren();
     if (!playlist.length) {
       const li = document.createElement("li");
-      li.className = "pl-empty";
-      li.textContent = "No tracks — open or drag in music.";
+      li.className = "pl-empty"; li.textContent = "No tracks. Open or drag in music.";
       list.appendChild(li);
-    } else {
-      playlist.forEach((tr, i) => {
-        const li = document.createElement("li");
-        li.className = "pl-item" + (i === index ? " current" : "");
-        li.innerHTML =
-          `<span class="pl-num">${i + 1}</span>` +
-          `<span class="pl-name"></span>` +
-          `<span class="pl-dur">${tr.dur ? fmt(tr.dur) : "--:--"}</span>` +
-          `<span class="pl-x" title="Remove">✕</span>`;
-        const nameEl = li.querySelector(".pl-name");
-        nameEl.textContent = tr.name.replace(/\.[^.]+$/, "");
-        nameEl.title = tr.name;
-        li.addEventListener("click", e => {
-          if (e.target.closest(".pl-x")) removeTrack(i);
-          else playTrack(i);
-        });
-        list.appendChild(li);
-      });
     }
-    const n = playlist.length;
-    const total = playlist.reduce((s, t) => s + (t.dur || 0), 0);
-    document.getElementById("plMeta").textContent =
-      n ? `${n} track${n > 1 ? "s" : ""} · ${fmt(total)}` : "0 tracks";
+    playlist.forEach((tr, i) => {
+      const li = document.createElement("li");
+      li.className = "pl-item" + (i === index ? " current" : "") + (selected === tr ? " selected" : "") + (tr.failed ? " failed" : "");
+      li.tabIndex = 0;
+      li.title = tr.failed ? "Can't play this file" : tr.name;
+      li.innerHTML = `<span class="pl-num">${tr.failed ? icon("warning") : i === index ? icon("play") : i + 1}</span>` +
+        `<span class="pl-name"></span><span class="pl-dur">${tr.dur ? fmt(tr.dur) : "--:--"}</span>` +
+        `<button class="pl-x" aria-label="Remove track" title="Remove">${icon("close")}</button>`;
+      li.querySelector(".pl-name").textContent = tr.name.replace(/\.[^.]+$/, "");
+      li.onclick = e => {
+        if (e.target.closest(".pl-x")) return removeTrack(i);
+        selected = tr;
+        list.querySelectorAll(".selected").forEach(row => row.classList.remove("selected"));
+        li.classList.add("selected");
+      };
+      li.ondblclick = e => { if (!e.target.closest("button")) playTrack(i); };
+      li.onkeydown = e => { if (e.key === "Enter" && !e.target.closest("button")) playTrack(i); };
+      list.appendChild(li);
+    });
+    list.scrollTop = oldScroll;
+    if (scroll) list.querySelector(".current")?.scrollIntoView({ block: "nearest" });
+    const n = playlist.length, total = playlist.reduce((sum, tr) => sum + tr.dur, 0);
+    $("plMeta").textContent = `${n} track${n === 1 ? "" : "s"}${n ? ` · ${fmt(total)}` : ""}`;
   }
 
-  // ---------- Web Audio analyser ----------
-  let actx, analyser, freq, srcNode;
+  // A failed source is visited only once, even when repeat-all is enabled.
+  audio.addEventListener("error", () => {
+    const tr = currentTrack();
+    if (!tr || audio.getAttribute("src") !== tr.url || tr.failed) return;
+    tr.failed = true;
+    renderPlaylist();
+    advance(true, 1, true, autoplayRequested);
+  });
+  audio.addEventListener("play", () => { stopped = false; updateStatus(); initAudioGraph(); });
+  audio.addEventListener("pause", updateStatus);
+  audio.addEventListener("loadedmetadata", () => {
+    if (currentTrack()) currentTrack().dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+    updateStatus(); updateTime(); renderPlaylist();
+  });
+  audio.addEventListener("ended", () => {
+    updateStatus();
+    if (repeatMode === 2 && currentTrack() && !currentTrack().failed) {
+      audio.currentTime = 0; audio.play().catch(() => {});
+    } else advance(true);
+  });
+
+  let actx, analyser, freq, wave;
   function initAudioGraph() {
-    if (actx) return;
-    actx = new (window.AudioContext || window.webkitAudioContext)();
-    analyser = actx.createAnalyser();
-    analyser.fftSize = 512;
-    analyser.smoothingTimeConstant = 0.82;
-    freq = new Uint8Array(analyser.frequencyBinCount); // 256 bins
-    srcNode = actx.createMediaElementSource(audio);
-    srcNode.connect(analyser);
-    analyser.connect(actx.destination);
+    if (!actx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      actx = new AudioContext();
+      analyser = actx.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = .82;
+      freq = new Uint8Array(analyser.frequencyBinCount);
+      wave = new Uint8Array(analyser.fftSize);
+      const source = actx.createMediaElementSource(audio);
+      source.connect(analyser); analyser.connect(actx.destination);
+    }
+    if (actx.state === "suspended") actx.resume().catch(() => {});
   }
-  audio.addEventListener("play", () => { initAudioGraph(); if (actx.state === "suspended") actx.resume(); });
-
-  // band energy helper (0..1) over a slice of the spectrum
   function band(lo, hi) {
-    let s = 0;
-    for (let i = lo; i < hi; i++) s += freq[i];
-    return s / ((hi - lo) * 255);
+    let sum = 0;
+    for (let i = lo; i < hi; i++) sum += freq[i];
+    return sum / ((hi - lo) * 255);
   }
-
-  // ---------- Visualizer (green WMP "ambience" plasma + lightning) ----------
   let W = 0, H = 0, cx = 0, cy = 0;
   function resize() {
-    const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width  = Math.round(r.width  * dpr);
-    canvas.height = Math.round(r.height * dpr);
+    const r = $("screen").getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     W = canvas.width; H = canvas.height; cx = W / 2; cy = H / 2;
   }
-  window.addEventListener("resize", resize);
-
+  new ResizeObserver(resize).observe($("screen"));
+  const PRESETS = ["Ambience : Lightning", "Bars and Waves : Bars", "Bars and Waves : Scope"];
+  const storedPreset = readSetting("retro.preset", 0);
+  let preset = Number.isInteger(storedPreset) && PRESETS[storedPreset] ? storedPreset : 0;
+  const peaks = Array(32).fill(0);
+  function setPreset(value) {
+    preset = (value + PRESETS.length) % PRESETS.length;
+    $("presetName").textContent = PRESETS[preset];
+    saveSetting("retro.preset", preset); syncMenus();
+    ctx.clearRect(0, 0, W, H); peaks.fill(0);
+  }
+  function drawBars(t, playing, dt) {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.shadowBlur = 0; ctx.fillStyle = "#000805"; ctx.fillRect(0, 0, W, H);
+    const size = Math.min(W, H), gap = Math.max(2, size * .008), width = W * .85 / peaks.length;
+    const base = H * .88, maxHeight = H * .73;
+    const gradient = ctx.createLinearGradient(0, base, 0, base - maxHeight);
+    gradient.addColorStop(0, "#17bc49"); gradient.addColorStop(.6, "#adf230");
+    gradient.addColorStop(.82, "#f2da20"); gradient.addColorStop(1, "#ed362a");
+    for (let i = 0; i < peaks.length; i++) {
+      const energy = playing ? band(i * 6 + 1, i * 6 + 7) : .16 + .28 * (1 + Math.sin(t * 2 + i * .45)) / 2;
+      const height = energy * maxHeight, x = W * .075 + i * width;
+      peaks[i] = Math.max(height, peaks[i] - dt * maxHeight * .00035);
+      ctx.fillStyle = gradient; ctx.fillRect(x, base - height, Math.max(1, width - gap), height);
+      ctx.fillStyle = "#daffb6"; ctx.fillRect(x, base - peaks[i] - 3, Math.max(1, width - gap), 2);
+    }
+    ctx.fillStyle = "#000805";
+    for (let y = base; y > base - maxHeight; y -= Math.max(4, size * .018)) ctx.fillRect(0, y, W, 2);
+  }
+  function drawScope(t, playing) {
+    ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "rgba(0,6,3,.3)"; ctx.fillRect(0, 0, W, H);
+    if (playing) analyser.getByteTimeDomainData(wave);
+    ctx.beginPath();
+    const size = Math.min(W, H);
+    for (let i = 0; i < 512; i++) {
+      const value = playing ? (wave[i] - 128) / 128 : Math.sin(i * .045 + t * 3) * .23 * Math.sin(i / 511 * Math.PI);
+      const x = i / 511 * W, y = cy + value * size * .36;
+      if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "#7cfc9a"; ctx.lineWidth = Math.max(1, size * .003);
+    ctx.shadowColor = "#2fb65d"; ctx.shadowBlur = 4; ctx.stroke(); ctx.shadowBlur = 0;
+  }
   // each main bolt has a stable random seed so it flickers organically
   const NBOLTS = 13;
   const bolts = Array.from({ length: NBOLTS }, (_, i) => ({
@@ -459,6 +545,10 @@
     const mid  = playing ? band(12, 60)  : 0.12 + 0.04 * Math.sin(t * 0.9 + 1);
     const treb = playing ? band(60, 180) : 0.08 + 0.03 * Math.sin(t * 1.7 + 2);
 
+    const size = Math.min(W, H);
+    if (preset === 1) { drawBars(t, playing, dt); return; }
+    if (preset === 2) { drawScope(t, playing); return; }
+
     // fade-trail (smoky persistence)
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "rgba(0, 4, 1, 0.22)";
@@ -470,10 +560,10 @@
     const blobCount = 5;
     for (let i = 0; i < blobCount; i++) {
       const ang = t * 0.25 + (i / blobCount) * Math.PI * 2;
-      const dist = (W * 0.16) * (0.6 + 0.4 * Math.sin(t * 0.7 + i));
+      const dist = (size * 0.16) * (0.6 + 0.4 * Math.sin(t * 0.7 + i));
       const bx = cx + Math.cos(ang) * dist;
       const by = cy + Math.sin(ang * 1.1) * dist * 0.8;
-      const rad = W * (0.12 + mid * 0.18);
+      const rad = size * (0.12 + mid * 0.18);
       const g = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
       g.addColorStop(0, `rgba(40, ${160 + mid * 90 | 0}, 70, ${0.10 + mid * 0.18})`);
       g.addColorStop(1, "rgba(0,40,10,0)");
@@ -482,7 +572,7 @@
     }
 
     // lightning bolts radiating from the core
-    const baseLen = W * (0.30 + bass * 0.42);
+    const baseLen = size * (0.25 + bass * 0.10);
     for (let i = 0; i < NBOLTS; i++) {
       const b = bolts[i];
       const binStart = 8 + i * 14;
@@ -499,7 +589,7 @@
     ctx.shadowBlur = 0;
 
     // glowing core
-    const coreR = W * (0.05 + bass * 0.14);
+    const coreR = size * (0.04 + bass * 0.08);
     const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 3);
     cg.addColorStop(0,   `rgba(235,255,240,${0.85 + bass * 0.15})`);
     cg.addColorStop(0.2, `rgba(150,255,170,${0.6 + bass * 0.3})`);
@@ -511,174 +601,258 @@
     ctx.globalCompositeOperation = "source-over";
   }
 
-  // ---------- UI wiring ----------
-  const playBtn = $("playBtn"), statusTri = $("statusTri");
-  const nowPlaying = $("nowPlaying"), timeText = $("timeText");
-  const seek = $("seek"), seekFill = $("seekFill"), seekKnob = $("seekKnob");
-
-  function fmt(s) {
-    if (!isFinite(s)) s = 0;
-    const m = Math.floor(s / 60), ss = Math.floor(s % 60);
-    return `${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;
+  function updateTime(position = audio.currentTime || 0) {
+    const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const pct = duration ? position / duration * 100 : 0;
+    $("seekFill").style.width = pct + "%"; $("seekKnob").style.left = pct + "%";
+    $("seek").setAttribute("aria-valuenow", Math.round(pct));
+    $("seek").setAttribute("aria-valuetext", fmt(position));
+    $("timeText").textContent = `${fmt(position)} / ${fmt(duration)}`;
   }
-  function setPlayIcon() {
-    const p = !audio.paused;
-    playBtn.textContent = p ? "❚❚" : "▶";
-    statusTri.style.opacity = p ? "1" : "0.4";
-  }
-  audio.addEventListener("play", setPlayIcon);
-  audio.addEventListener("pause", setPlayIcon);
-
-  audio.addEventListener("timeupdate", () => {
-    const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
-    seekFill.style.width = pct + "%";
-    seekKnob.style.left = pct + "%";
-    timeText.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
-  });
-  audio.addEventListener("loadedmetadata", () => {
-    const name = index >= 0 ? playlist[index].name : "";
-    nowPlaying.textContent = "Playing  " + name.replace(/\.[^.]+$/, "");
-    timeText.textContent = `${fmt(0)} / ${fmt(audio.duration)}`;
-  });
-  // repeat: 0 = off, 1 = repeat all, 2 = repeat one
-  let repeatMode = 0;
-  const repeatBtn = $("repeatBtn");
-  const REPEAT_LABEL = ["Repeat: off", "Repeat: all", "Repeat: one"];
-  repeatBtn.onclick = () => {
-    repeatMode = (repeatMode + 1) % 3;
-    repeatBtn.textContent = repeatMode === 2 ? "🔂" : "🔁";
-    repeatBtn.classList.toggle("active", repeatMode !== 0);
-    repeatBtn.title = REPEAT_LABEL[repeatMode];
-  };
-
-  audio.addEventListener("ended", () => {
-    if (repeatMode === 2) {                        // repeat one
-      audio.currentTime = 0; audio.play().catch(()=>{});
-    } else {
-      advance(true);                               // shuffle/repeat-all aware
+  audio.addEventListener("timeupdate", () => { if (!seeking) updateTime(); });
+  const seek = $("seek"), seekTip = $("seekTip");
+  function seekPosition(e, apply = false) {
+    const rect = seek.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const position = p * (Number.isFinite(audio.duration) ? audio.duration : 0);
+    seekTip.textContent = fmt(position); seekTip.hidden = false;
+    seekTip.style.left = Math.max(18, Math.min(rect.width - 18, p * rect.width)) + "px";
+    if (apply) {
+      if (Number.isFinite(audio.duration)) audio.currentTime = position;
+      updateTime(position);
     }
+  }
+  seek.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    seeking = true; seek.setPointerCapture(e.pointerId); seekPosition(e, true);
+  });
+  seek.addEventListener("pointermove", e => seekPosition(e, seeking));
+  seek.addEventListener("pointerup", e => { if (seeking) seekPosition(e, true); seeking = false; });
+  seek.addEventListener("pointercancel", () => { seeking = false; seekTip.hidden = true; updateTime(); });
+  seek.addEventListener("pointerleave", () => { if (!seeking) seekTip.hidden = true; });
+  seek.addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    if (Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + (e.key === "ArrowRight" ? 5 : -5)));
+  });
+  const storedVolume = readSetting("retro.volume", .8);
+  audio.volume = typeof storedVolume === "number" && Number.isFinite(storedVolume) ? Math.min(1, Math.max(0, storedVolume)) : .8;
+  audio.muted = readSetting("retro.muted", false) === true;
+  function updateVolume() {
+    const pct = audio.volume * 100;
+    $("vfill").style.width = pct + "%"; $("volKnob").style.left = pct + "%";
+    $("volbar").setAttribute("aria-valuenow", Math.round(pct));
+    $("muteBtn").innerHTML = icon(audio.muted || !audio.volume ? "mute" : "volume");
+    $("muteBtn").setAttribute("aria-pressed", audio.muted);
+    $("muteBtn").setAttribute("aria-label", audio.muted ? "Unmute" : "Mute");
+    saveSetting("retro.volume", audio.volume); saveSetting("retro.muted", audio.muted);
+  }
+  audio.addEventListener("volumechange", updateVolume);
+  function changeVolume(delta) { audio.volume = Math.min(1, Math.max(0, audio.volume + delta)); audio.muted = false; }
+  const volbar = $("volbar");
+  let volDragging = false;
+  function dragVolume(e) {
+    const rect = volbar.getBoundingClientRect();
+    audio.volume = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)); audio.muted = false;
+  }
+  volbar.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    volDragging = true; volbar.setPointerCapture(e.pointerId); dragVolume(e);
+  });
+  volbar.addEventListener("pointermove", e => { if (volDragging) dragVolume(e); });
+  volbar.addEventListener("pointerup", e => { if (volDragging) dragVolume(e); volDragging = false; });
+  volbar.addEventListener("pointercancel", () => volDragging = false);
+  volbar.addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault(); changeVolume(["ArrowRight", "ArrowUp"].includes(e.key) ? .05 : -.05);
   });
 
-  playBtn.onclick = () => {
-    if (!playlist.length) return $("fileInput").click();
-    audio.paused ? audio.play() : audio.pause();
+  $("playBtn").onclick = () => {
+    if (!playlist.length) return fileInput.click();
+    if (audio.paused) {
+      if (!currentTrack() || currentTrack().failed) {
+        const next = (shuffle ? order : playlist).find(tr => !tr.failed);
+        if (next) playTrack(playlist.indexOf(next));
+      } else { autoplayRequested = true; audio.play().catch(() => {}); }
+    } else { autoplayRequested = false; audio.pause(); }
   };
+  $("stopBtn").onclick = stop;
+  $("nextBtn").onclick = () => advance();
   $("prevBtn").onclick = () => {
-    if (!playlist.length) return;
-    shuffle ? playTrack(randOther())
-            : playTrack((index - 1 + playlist.length) % playlist.length);
+    if (audio.currentTime > 3) { audio.currentTime = 0; updateTime(); }
+    else advance(false, -1);
   };
-  $("nextBtn").onclick = () => playlist.length && advance(false);
-  $("stopBtn").onclick = () => { audio.pause(); audio.currentTime = 0; nowPlaying.textContent = "Stopped"; };
-
-  // shuffle toggle (sits next to repeat)
-  const shuffleBtn = $("shuffleBtn");
-  shuffleBtn.onclick = () => {
-    shuffle = !shuffle;
-    shuffleBtn.classList.toggle("active", shuffle);
-    shuffleBtn.title = "Shuffle: " + (shuffle ? "on" : "off");
+  $("shuffleBtn").onclick = () => {
+    shuffle = !shuffle; rebuildOrder();
+    $("shuffleBtn").classList.toggle("active", shuffle);
+    $("shuffleBtn").setAttribute("aria-pressed", shuffle);
+    $("shuffleBtn").title = `Shuffle: ${shuffle ? "on" : "off"}`; syncMenus();
   };
-
-  // clear-all button in the playlist header
+  $("repeatBtn").onclick = () => {
+    repeatMode = (repeatMode + 1) % 3;
+    $("repeatBtn").innerHTML = icon(repeatMode === 2 ? "repeat-one" : "repeat");
+    $("repeatBtn").classList.toggle("active", repeatMode !== 0);
+    $("repeatBtn").setAttribute("aria-pressed", repeatMode !== 0);
+    $("repeatBtn").title = `Repeat: ${["off", "all", "one"][repeatMode]}`;
+    $("repeatBtn").setAttribute("aria-label", $("repeatBtn").title); syncMenus();
+  };
+  $("muteBtn").onclick = () => audio.muted = !audio.muted;
   $("plClear").onclick = clearPlaylist;
-
-  // show / hide the playlist sidebar; in the native app, resize the window so
-  // hiding the list doesn't leave dead space (no-op in a plain browser).
-  const playlistEl = $("playlist"), plToggle = $("plToggle");
-  const PL_W = 210;
-  let plVisible = true;
-  plToggle.classList.add("active");
-  plToggle.onclick = async () => {
+  $("plToggle").onclick = async () => {
+    if (resizingPlaylist) return;
+    resizingPlaylist = true;
+    const paneWidth = $("playlist").getBoundingClientRect().width + 4;
     plVisible = !plVisible;
-    playlistEl.classList.toggle("hidden", !plVisible);
-    plToggle.classList.toggle("active", plVisible);
-    const tw = window.__TAURI__ && window.__TAURI__.window;
-    if (!tw) return;
+    $("playlist").classList.toggle("hidden", !plVisible);
+    $("plToggle").classList.toggle("active", plVisible);
+    $("plToggle").setAttribute("aria-pressed", plVisible); syncMenus();
     try {
-      const w = tw.getCurrentWindow();
-      const sf = await w.scaleFactor();
-      const sz = await w.outerSize();                 // physical px
-      const wL = Math.round(sz.width / sf), hL = Math.round(sz.height / sf);
-      const target = plVisible ? wL + PL_W : Math.max(360, wL - PL_W);
-      await w.setSize(new tw.LogicalSize(target, hL));
-    } catch (e) { /* window control unavailable — ignore */ }
+      if (!native) return;
+      const win = native.getCurrentWindow();
+      if (await win.isMaximized()) { savedWidth = null; return; }
+      const scale = await win.scaleFactor(), size = await win.innerSize();
+      const width = size.width / scale, height = size.height / scale;
+      if (!plVisible) {
+        savedWidth = width;
+        await win.setSize(new native.LogicalSize(Math.max(360, width - paneWidth), height));
+      } else if (savedWidth !== null) {
+        await win.setSize(new native.LogicalSize(savedWidth, height)); savedWidth = null;
+      }
+    } catch { /* Browser mode and unavailable native controls leave the layout usable. */ }
+    finally { resizingPlaylist = false; }
   };
-
-  function seekTo(ev) {
-    const r = seek.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
-    if (audio.duration) audio.currentTime = p * audio.duration;
-  }
-  let seeking = false;
-  seek.addEventListener("mousedown", e => { seeking = true; seekTo(e); });
-  window.addEventListener("mousemove", e => seeking && seekTo(e));
-  window.addEventListener("mouseup", () => seeking = false);
-
-  // volume
-  const volbar = $("volbar"), vfill = $("vfill");
-  audio.volume = 0.8;
-  function setVol(ev) {
-    const r = volbar.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
-    audio.volume = p; vfill.style.width = p * 100 + "%";
-  }
-  let volDrag = false;
-  volbar.addEventListener("mousedown", e => { volDrag = true; setVol(e); });
-  window.addEventListener("mousemove", e => volDrag && setVol(e));
-  window.addEventListener("mouseup", () => volDrag = false);
-
-  // file open: click screen, File menu, or the play button when empty
-  const fileInput = $("fileInput");
-  fileInput.addEventListener("change", e => loadFiles(e.target.files));
-  $("screen").addEventListener("click", () => { if (!playlist.length) fileInput.click(); });
-  $("menuFile").addEventListener("click", () => fileInput.click());
-
-  // drag & drop anywhere
-  ["dragover","drop"].forEach(t => document.addEventListener(t, e => {
-    e.preventDefault();
-    if (t === "drop") loadFiles(e.dataTransfer.files);
+  $("presetPrev").onclick = () => setPreset(preset - 1);
+  $("presetNext").onclick = () => setPreset(preset + 1);
+  fileInput.onchange = e => { loadFiles(e.target.files); fileInput.value = ""; };
+  $("screen").onclick = () => { if (!playlist.length) fileInput.click(); };
+  ["dragover", "drop"].forEach(type => document.addEventListener(type, e => {
+    e.preventDefault(); if (type === "drop") loadFiles(e.dataTransfer.files);
   }));
 
-  // keyboard: space = play/pause
-  document.addEventListener("keydown", e => {
-    if (e.code === "Space") { e.preventDefault(); playBtn.click(); }
+  const command = (label, action, shortcut = "", check = null) => ({ label, action, shortcut, check });
+  const click = id => () => $(id).click();
+  const menus = {
+    File: [command("Open…", () => fileInput.click(), "Ctrl/⌘+O"), command("Clear Playlist", clearPlaylist), null,
+      ...(native ? [command("Exit", () => native.getCurrentWindow().close().catch(() => {}))] : [])],
+    View: [command("Now Playing List", click("plToggle"), "Ctrl/⌘+L", () => plVisible),
+      { label: "Visualizations", children: PRESETS.map((name, i) => command(name, () => setPreset(i), "", () => preset === i)), radio: true },
+      command("Statistics", () => { fpsEl.hidden = !fpsEl.hidden; syncMenus(); }, "", () => !fpsEl.hidden)],
+    Play: [command("Play/Pause", click("playBtn"), "Space"), command("Stop", stop, "Ctrl/⌘+S"),
+      command("Previous", click("prevBtn"), "Ctrl/⌘+B"), command("Next", click("nextBtn"), "Ctrl/⌘+F"), null,
+      command("Shuffle", click("shuffleBtn"), "Ctrl/⌘+H", () => shuffle),
+      command("Repeat", click("repeatBtn"), "Ctrl/⌘+T", () => repeatMode !== 0), null,
+      command("Volume Up", () => changeVolume(.05), "F9"), command("Volume Down", () => changeVolume(-.05), "F8"),
+      command("Mute", click("muteBtn"), "F7", () => audio.muted)],
+    Tools: [command("Options…", null)],
+    Help: [command("About Retro Media Player", () => $("aboutDialog").showModal())]
+  };
+  let openMenu = null;
+  const checks = [];
+  function syncMenus() {
+    checks.forEach(({ button, item }) => {
+      const checked = !!item.check(); button.classList.toggle("checked", checked);
+      button.setAttribute("aria-checked", checked);
+    });
+  }
+  function closeMenus(focus = false) {
+    if (!openMenu) return;
+    const top = openMenu.querySelector(".menu-top");
+    openMenu.classList.remove("open"); openMenu.querySelector(".dropdown").hidden = true;
+    top.setAttribute("aria-expanded", "false"); openMenu = null;
+    if (focus) top.focus();
+  }
+  function showMenu(menu, focus = false) {
+    closeMenus(); openMenu = menu; menu.classList.add("open");
+    menu.querySelector(".dropdown").hidden = false;
+    menu.querySelector(".menu-top").setAttribute("aria-expanded", "true"); syncMenus();
+    if (focus) menu.querySelector(".menu-item:not(:disabled)")?.focus();
+  }
+  function buildItems(items, radio = false) {
+    const panel = document.createElement("div"); panel.className = "dropdown"; panel.setAttribute("role", "menu");
+    items.forEach(item => {
+      if (!item) { panel.appendChild(document.createElement("hr")); return; }
+      const button = document.createElement("button"); button.className = "menu-item";
+      button.setAttribute("role", item.check ? radio ? "menuitemradio" : "menuitemcheckbox" : "menuitem");
+      const label = document.createElement("span"); label.textContent = item.label; button.appendChild(label);
+      const shortcut = document.createElement("span"); shortcut.className = "shortcut";
+      shortcut.textContent = item.children ? "" : item.shortcut; button.appendChild(shortcut);
+      if (item.check) checks.push({ button, item });
+      if (item.children) {
+        shortcut.innerHTML = icon("right"); button.setAttribute("aria-haspopup", "menu");
+        const wrap = document.createElement("div"); wrap.className = "submenu-wrap"; wrap.appendChild(button);
+        const sub = buildItems(item.children, item.radio); sub.classList.add("submenu"); wrap.appendChild(sub); panel.appendChild(wrap);
+        button.onclick = () => sub.querySelector("button")?.focus();
+      } else {
+        button.disabled = !item.action;
+        button.onclick = () => { closeMenus(); item.action?.(); syncMenus(); };
+        panel.appendChild(button);
+      }
+    });
+    return panel;
+  }
+  Object.entries(menus).forEach(([name, items]) => {
+    const menu = document.createElement("div"); menu.className = "menu";
+    const top = document.createElement("button"); top.className = "menu-top"; top.textContent = name;
+    top.setAttribute("aria-haspopup", "menu"); top.setAttribute("aria-expanded", "false");
+    const panel = buildItems(items); panel.hidden = true; menu.append(top, panel); $("menubar").appendChild(menu);
+    top.onclick = () => openMenu === menu ? closeMenus() : showMenu(menu);
+    top.onpointerenter = () => { if (openMenu && openMenu !== menu) showMenu(menu); };
+    top.onkeydown = e => { if (e.key === "ArrowDown") { e.preventDefault(); showMenu(menu, true); } };
   });
-
-  resize();
-  setVol({ clientX: volbar.getBoundingClientRect().left + 64 }); // 80%
-  renderPlaylist();
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".menubar")) closeMenus(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeMenus(true); return; }
+    if ($("aboutDialog").open || e.target.closest("input, textarea, [contenteditable=true]")) return;
+    if (openMenu && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+      const panel = e.target.closest(".dropdown");
+      if (!panel) return;
+      const buttons = [...panel.querySelectorAll(":scope > .menu-item:not(:disabled), :scope > .submenu-wrap > .menu-item")];
+      const pos = buttons.indexOf(document.activeElement), delta = e.key === "ArrowDown" ? 1 : -1;
+      buttons[(pos + delta + buttons.length) % buttons.length]?.focus(); e.preventDefault(); return;
+    }
+    if (e.repeat) return;
+    if (e.code === "Space") {
+      if (e.target.closest("button, input, [role=slider]")) return;
+      e.preventDefault(); $("playBtn").click(); return;
+    }
+    const shortcuts = { o: () => fileInput.click(), l: click("plToggle"), s: stop, b: click("prevBtn"),
+      f: click("nextBtn"), h: click("shuffleBtn"), t: click("repeatBtn") };
+    const action = (e.ctrlKey || e.metaKey) ? shortcuts[e.key.toLowerCase()] :
+      { F9: () => changeVolume(.05), F8: () => changeVolume(-.05), F7: click("muteBtn") }[e.key];
+    if (action) { e.preventDefault(); closeMenus(); action(); }
+  });
+  // Mouse clicks should leave Space available for playback; keyboard focus stays visible.
+  document.addEventListener("click", e => { if (e.detail && e.target.closest("button")) e.target.closest("button").blur(); });
+  setPreset(preset); updateVolume(); updateStatus(); updateTitle(); renderPlaylist(); resize();
   requestAnimationFrame(frame);
 })();
 </script>
-
 <script>
-// --- Native window controls (Tauri) ---------------------------------------
-// The app runs frameless (decorations:false), so the fake WMP titlebar IS the
-// window chrome: dragging it moves the window, and the _ ▢ ✕ buttons drive the
-// real OS window. window.__TAURI__ is exposed via withGlobalTauri in the config.
-// In a plain browser __TAURI__ is undefined, so the player still works there.
+// Native controls are optional so opening this file directly still works.
 (() => {
   const tw = window.__TAURI__ && window.__TAURI__.window;
   if (!tw) return;
-  const appWin   = tw.getCurrentWindow();
-  const titlebar = document.querySelector(".titlebar");
-  const [minBtn, maxBtn, closeBtn] = document.querySelectorAll(".winbtn");
-
-  // Drag the window by the titlebar (but not when a window button was hit).
-  titlebar.addEventListener("mousedown", e => {
-    if (e.button !== 0 || e.target.closest(".winbtn")) return;
-    appWin.startDragging();
+  const $ = id => document.getElementById(id);
+  const win = tw.getCurrentWindow();
+  async function updateMaximize() {
+    try {
+      const maximized = await win.isMaximized();
+      $("maxBtn").innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#i-${maximized ? "restore" : "max"}"/></svg>`;
+      $("maxBtn").setAttribute("aria-label", maximized ? "Restore" : "Maximize");
+    } catch { /* The web preview has no native window. */ }
+  }
+  async function toggleMaximize() {
+    try { (await win.isMaximized()) ? await win.unmaximize() : await win.maximize(); await updateMaximize(); } catch {}
+  }
+  $("titlebar").addEventListener("mousedown", e => {
+    if (e.button === 0 && !e.target.closest("button")) win.startDragging().catch(() => {});
   });
-  // Double-click the titlebar toggles maximize, like a native title bar.
-  titlebar.addEventListener("dblclick", async e => {
-    if (e.target.closest(".winbtn")) return;
-    (await appWin.isMaximized()) ? appWin.unmaximize() : appWin.maximize();
-  });
-
-  minBtn  && minBtn.addEventListener("click", () => appWin.minimize());
-  maxBtn  && maxBtn.addEventListener("click", async () =>
-    (await appWin.isMaximized()) ? appWin.unmaximize() : appWin.maximize());
-  closeBtn && closeBtn.addEventListener("click", () => appWin.close());
+  $("titlebar").addEventListener("dblclick", e => { if (!e.target.closest("button")) toggleMaximize(); });
+  $("minBtn").onclick = () => win.minimize().catch(() => {});
+  $("maxBtn").onclick = toggleMaximize;
+  $("closeBtn").onclick = () => win.close().catch(() => {});
+  window.addEventListener("resize", updateMaximize);
+  updateMaximize();
 })();
 </script>
 </body>
