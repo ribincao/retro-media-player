@@ -434,7 +434,7 @@
     } else advance(true);
   });
 
-  let actx, analyser, freq, wave;
+  let actx, analyser, gain, freq, wave;
   function initAudioGraph() {
     if (!actx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -444,7 +444,13 @@
       freq = new Uint8Array(analyser.frequencyBinCount);
       wave = new Uint8Array(analyser.fftSize);
       const source = actx.createMediaElementSource(audio);
-      source.connect(analyser); analyser.connect(actx.destination);
+      // WebKit ignores the element's volume and mute once it feeds Web Audio, so
+      // the gain node does the real work. It sits after the analyser to keep the
+      // visualizer lively at low volume.
+      gain = actx.createGain();
+      gain.gain.value = muted ? 0 : volume;
+      source.connect(analyser); analyser.connect(gain); gain.connect(actx.destination);
+      audio.volume = 1; audio.muted = false;
     }
     if (actx.state === "suspended") actx.resume().catch(() => {});
   }
@@ -636,24 +642,31 @@
     if (Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + (e.key === "ArrowRight" ? 5 : -5)));
   });
   const storedVolume = readSetting("retro.volume", .8);
-  audio.volume = typeof storedVolume === "number" && Number.isFinite(storedVolume) ? Math.min(1, Math.max(0, storedVolume)) : .8;
-  audio.muted = readSetting("retro.muted", false) === true;
+  let volume = typeof storedVolume === "number" && Number.isFinite(storedVolume) ? Math.min(1, Math.max(0, storedVolume)) : .8;
+  let muted = readSetting("retro.muted", false) === true;
+  audio.volume = volume; audio.muted = muted;
+  function setVolume(level, mute) {
+    volume = Math.min(1, Math.max(0, level)); muted = mute;
+    // Until the graph exists (or if Web Audio is missing), the element is the only control.
+    if (gain) gain.gain.setTargetAtTime(muted ? 0 : volume, actx.currentTime, .01);
+    else { audio.volume = volume; audio.muted = muted; }
+    updateVolume();
+  }
   function updateVolume() {
-    const pct = audio.volume * 100;
+    const pct = volume * 100;
     $("vfill").style.width = pct + "%"; $("volKnob").style.left = pct + "%";
     $("volbar").setAttribute("aria-valuenow", Math.round(pct));
-    $("muteBtn").innerHTML = icon(audio.muted || !audio.volume ? "mute" : "volume");
-    $("muteBtn").setAttribute("aria-pressed", audio.muted);
-    $("muteBtn").setAttribute("aria-label", audio.muted ? "Unmute" : "Mute");
-    saveSetting("retro.volume", audio.volume); saveSetting("retro.muted", audio.muted);
+    $("muteBtn").innerHTML = icon(muted || !volume ? "mute" : "volume");
+    $("muteBtn").setAttribute("aria-pressed", muted);
+    $("muteBtn").setAttribute("aria-label", muted ? "Unmute" : "Mute");
+    saveSetting("retro.volume", volume); saveSetting("retro.muted", muted);
   }
-  audio.addEventListener("volumechange", updateVolume);
-  function changeVolume(delta) { audio.volume = Math.min(1, Math.max(0, audio.volume + delta)); audio.muted = false; }
+  function changeVolume(delta) { setVolume(volume + delta, false); }
   const volbar = $("volbar");
   let volDragging = false;
   function dragVolume(e) {
     const rect = volbar.getBoundingClientRect();
-    audio.volume = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)); audio.muted = false;
+    setVolume((e.clientX - rect.left) / rect.width, false);
   }
   volbar.addEventListener("pointerdown", e => {
     if (e.button !== 0) return;
@@ -696,7 +709,7 @@
     $("repeatBtn").title = `Repeat: ${["off", "all", "one"][repeatMode]}`;
     $("repeatBtn").setAttribute("aria-label", $("repeatBtn").title); syncMenus();
   };
-  $("muteBtn").onclick = () => audio.muted = !audio.muted;
+  $("muteBtn").onclick = () => setVolume(volume, !muted);
   $("plClear").onclick = clearPlaylist;
   $("plToggle").onclick = async () => {
     if (resizingPlaylist) return;
@@ -742,7 +755,7 @@
       command("Shuffle", click("shuffleBtn"), "Ctrl/⌘+H", () => shuffle),
       command("Repeat", click("repeatBtn"), "Ctrl/⌘+T", () => repeatMode !== 0), null,
       command("Volume Up", () => changeVolume(.05), "F9"), command("Volume Down", () => changeVolume(-.05), "F8"),
-      command("Mute", click("muteBtn"), "F7", () => audio.muted)],
+      command("Mute", click("muteBtn"), "F7", () => muted)],
     Tools: [command("Options…", null)],
     Help: [command("About Retro Media Player", () => $("aboutDialog").showModal())]
   };
