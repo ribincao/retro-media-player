@@ -1,8 +1,10 @@
 # Retro Media Player
 
 A retro **Windows Media Player**–style local audio player — glossy XP-era titlebar,
-canvas visualizer, playlist — packaged as a **native macOS app** with [Tauri 2](https://tauri.app).
-It plays your own files; nothing is ever uploaded.
+classic menus, three visualizations, Now Playing list — packaged as a **native macOS app**
+with [Tauri 2](https://tauri.app). It plays your own files; nothing is ever uploaded.
+
+![Retro Media Player playing a track with the Ambience : Lightning visualization](docs/screenshot.png)
 
 The whole UI is a single self-contained `src/index.html` (HTML/CSS/JS, no build
 step, no external requests). Tauri wraps it in the macOS system WebView, so the
@@ -23,11 +25,14 @@ native window controls just no-op there.
 - **XP-style chrome**: the frameless Luna titlebar uses inline SVG window controls,
   supports dragging and double-click maximize, and shows the loaded track in both
   the player and native window title. Rounded top corners use a transparent Tauri
-  window (`transparent: true`, `macOSPrivateApi: true` on macOS); browser mode keeps
+  window (`transparent: true`, `macOSPrivateApi: true` on macOS, which also needs the
+  `macos-private-api` feature on the `tauri` crate in `Cargo.toml`); browser mode keeps
   a dark backdrop. No Microsoft or Windows logos are included.
 - **`dragDropEnabled: false`**: lets HTML5 drag-and-drop load local audio files.
 - **Load music**: click the empty screen, choose *File → Open…*, press Ctrl/Command+O,
   or drag audio files in. Files stay local; no dependencies or external requests.
+  It accepts mp3, m4a, aac, wav, flac, ogg and opus, but playback depends on the macOS
+  WebView, so a format it can't decode is marked as failed and skipped.
 - **Menus**: File, View, Play, Tools and Help have classic dropdowns. View toggles
   the Now Playing List, visualizations and the normally hidden FPS statistics.
   Help opens an About dialog; Exit is available only in Tauri.
@@ -39,6 +44,10 @@ native window controls just no-op there.
 - **Transport**: the seek bar and glossy playback controls span the full window.
   Drag either seek or volume knobs; hovering the seek bar previews the time.
   Previous restarts a track after three seconds. Volume and mute persist locally.
+- **Volume goes through a Web Audio gain node**: the `<audio>` element feeds the
+  visualizer's analyser, and WebKit ignores the element's own `volume` and `muted`
+  once it does, so the slider and mute drive a `GainNode` placed after the analyser
+  (the visualizer stays lively at low volume).
 - **Shuffle / repeat**: Fisher–Yates shuffle creates an order that Next and Previous
   both follow. Shuffle stops at the end with repeat off; repeat-all reshuffles for
   the next pass. Repeat cycles off → all → one. Failed tracks cannot create a loop.
@@ -47,13 +56,15 @@ native window controls just no-op there.
   View → Visualizations. The preset persists locally; idle animation stays active.
 - **Keyboard**: Space plays/pauses. Ctrl/Command+L toggles the list; +S stops;
   +B/+F go previous/next; +H toggles shuffle; +T cycles repeat. F9/F8 adjust
-  volume and F7 mutes. Focused sliders also accept arrow keys. Escape closes menus;
+  volume and F7 mutes (hold fn on a Mac keyboard, where those keys default to media
+  controls). Focused sliders also accept arrow keys. Escape closes menus;
   keyboard-focused buttons retain their normal Space activation.
 
 ## Project layout
 
 ```
 src/                 the player (single index.html, the web frontend)
+docs/                README screenshot
 src-tauri/           the Tauri shell
   tauri.conf.json    window + bundle config
   src/               minimal Rust (stock Tauri host, no custom backend)
