@@ -123,6 +123,10 @@ git push origin v0.1.0
 make icon SRC=path/to/icon-1024.png   # regenerates the full icons/ set
 ```
 
+## Who pays
+
+Hobby: no buyer.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
